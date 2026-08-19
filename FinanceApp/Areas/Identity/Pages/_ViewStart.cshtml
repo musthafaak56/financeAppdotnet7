@@ -1,4 +1,11 @@
-
 @{
-    Layout = "/Views/Shared/_Layout.cshtml";
+    var page = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+    if (page.Contains("/Account/Login") || page.Contains("/Account/Register") || page.Contains("/Account/Logout"))
+    {
+        Layout = "/Views/Shared/_AuthLayout.cshtml";
+    }
+    else
+    {
+        Layout = "/Views/Shared/_Layout.cshtml";
+    }
 }

@@ -2,13 +2,18 @@
 
 @{
     ViewData["Title"] = "Add Expense";
+    bool isEdit = ViewContext.RouteData.Values["action"]?.ToString() == "Edit";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <h1 class="h3 mb-4">Add Expense</h1>
-        <partial name="_Form" model="Model" />
+<div class="page-head">
+    <div>
+        <h1 class="page-title">@(isEdit ? "Edit Expense" : "Add Expense")</h1>
+        <p class="page-sub">@(isEdit ? "Update the details of this expense." : "Record a new expense.")</p>
     </div>
+</div>
+
+<div class="panel panel-pad form-panel">
+    <partial name="_Form" model="Model" />
 </div>
 
 @section Scripts {
