@@ -1,9 +1,127 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+    var palette = new[] { "#3b6fb6", "#7c9fd9", "#f2a65a", "#7fb069", "#c75d5d", "#8b6fb6", "#4f9d8f", "#d9b23b" };
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://docs.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="mb-4">
+    <h1 class="h3 mb-1">Dashboard</h1>
+    <p class="text-muted mb-0">Your spending at a glance.</p>
 </div>
 
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="stat-label">Total spent</div>
+                <div class="stat-value">@Model.TotalSpend.ToString("C")</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="stat-label">This month</div>
+                <div class="stat-value">@Model.ThisMonthSpend.ToString("C")</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="stat-label">Daily average (30d)</div>
+                <div class="stat-value">@Model.Last30DaysAverage.ToString("C")</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="stat-label">Expenses recorded</div>
+                <div class="stat-value">@Model.ExpenseCount</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6 mb-3">Spending by category</h2>
+                @if (Model.CategoryTotals.Count == 0)
+                {
+                    <p class="text-muted small mb-0">No expenses yet — add some to see the breakdown.</p>
+                }
+                else
+                {
+                    <div class="chart-wrap">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6 mb-3">Last 6 months</h2>
+                <div class="chart-wrap">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js"></script>
+    <script>
+        const palette = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(palette));
+        @if (Model.CategoryTotals.Count > 0)
+        {
+            <text>
+            new Chart(document.getElementById('categoryChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CategoryTotals.Select(c => c.Category))),
+                    datasets: [{
+                        data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CategoryTotals.Select(c => c.Total))),
+                        backgroundColor: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(palette.Take(Model.CategoryTotals.Count).ToArray())),
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 12, padding: 12 } },
+                        tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(ctx.parsed)}` } }
+                    }
+                }
+            });
+            </text>
+        }
+        new Chart(document.getElementById('trendChart'), {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthlyTotals.Select(m => m.Label))),
+                datasets: [{
+                    label: 'Spend',
+                    data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthlyTotals.Select(m => m.Total))),
+                    backgroundColor: '#3b6fb6',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, ticks: { callback: v => new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(v) } }
+                }
+            }
+        });
+    </script>
+}

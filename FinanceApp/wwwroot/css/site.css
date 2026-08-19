@@ -20,3 +20,21 @@ html {
 body {
   margin-bottom: 60px;
 }
+
+.chart-wrap {
+  position: relative;
+  height: 260px;
+}
+
+.stat-card .stat-label {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6c757d;
+  margin-bottom: 0.25rem;
+}
+
+.stat-card .stat-value {
+  font-size: 1.4rem;
+  font-weight: 600;
+}
